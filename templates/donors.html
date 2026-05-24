@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Donors — BloodLink{% endblock %}
+
+{% block content %}
+<div class="page-hero page-hero-sm">
+  <div class="container">
+    <div class="page-hero-content" data-aos="fade-up">
+      <h1 class="page-hero-title"><i class="bi bi-person-heart me-3 text-danger"></i>Blood Donors</h1>
+      <p class="page-hero-sub">Find verified donors near you. {{ donors|length }} heroes registered and ready.</p>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Filters -->
+    <div class="filter-bar glass-card mb-5" data-aos="fade-up">
+      <div class="row g-3 align-items-center">
+        <div class="col-lg-4">
+          <div class="search-wrap">
+            <i class="bi bi-search search-icon-inp"></i>
+            <input type="text" id="donorSearch" class="form-control search-input" placeholder="Search by name or city…" />
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <select id="bgFilter" class="form-select custom-select">
+            <option value="">All Blood Groups</option>
+            {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-lg-3">
+          <select id="cityFilter" class="form-select custom-select">
+            <option value="">All Cities</option>
+            {% for c in cities %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-lg-2">
+          <div class="form-check form-switch d-flex align-items-center gap-2 mb-0">
+            <input class="form-check-input" type="checkbox" id="availFilter" checked />
+            <label class="form-check-label fw-500" for="availFilter">Available only</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donor Count -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <span class="result-count" id="donorCount">Showing {{ donors|length }} donors</span>
+    </div>
+
+    <!-- Donor Cards -->
+    <div class="row g-4" id="donorGrid">
+      {% for d in donors %}
+      <div class="col-lg-4 col-md-6 donor-col"
+           data-name="{{ d.name | lower }}"
+           data-city="{{ d.city | lower }}"
+           data-bg="{{ d.blood_group }}"
+           data-available="{{ 'true' if d.available else 'false' }}">
+        <div class="donor-card glass-card h-100" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 3) * 100 }}">
+          <div class="donor-card-top">
+            <div class="donor-avatar-wrap">
+              <div class="donor-avatar">{{ d.name[0] }}</div>
+              <div class="donor-status-dot {% if d.available %}dot-green{% else %}dot-grey{% endif %}"></div>
+            </div>
+            <div class="blood-badge-lg">{{ d.blood_group }}</div>
+          </div>
+          <div class="donor-card-body">
+            <h5 class="donor-name">{{ d.name }}</h5>
+            <div class="donor-meta">
+              <span><i class="bi bi-geo-alt-fill text-danger"></i> {{ d.city }}</span>
+              <span><i class="bi bi-person-fill text-muted"></i> Age {{ d.age }}</span>
+            </div>
+            <div class="donor-phone mt-2">
+              <i class="bi bi-telephone-fill text-success"></i>
+              <a href="tel:{{ d.phone }}" class="phone-link">{{ d.phone }}</a>
+            </div>
+            <div class="donor-stats d-flex gap-3 mt-3">
+              <div class="dstat">
+                <div class="dstat-num">{{ d.donations }}</div>
+                <div class="dstat-label">Donations</div>
+              </div>
+              <div class="dstat-divider"></div>
+              <div class="dstat">
+                <div class="dstat-status {% if d.available %}status-available{% else %}status-unavailable{% endif %}">
+                  {% if d.available %}✅ Available{% else %}⛔ Unavailable{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="donor-card-footer">
+            <a href="tel:{{ d.phone }}" class="btn btn-contact w-100">
+              <i class="bi bi-telephone me-2"></i>Contact Donor
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="no-results text-center py-5 d-none" id="noResults">
+      <div class="no-results-icon">🔍</div>
+      <h5>No donors found</h5>
+      <p class="text-muted">Try adjusting your filters</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const search = document.getElementById('donorSearch');
+const bgFilter = document.getElementById('bgFilter');
+const cityFilter = document.getElementById('cityFilter');
+const availFilter = document.getElementById('availFilter');
+const cards = document.querySelectorAll('.donor-col');
+const countEl = document.getElementById('donorCount');
+const noResults = document.getElementById('noResults');
+
+function filterDonors() {
+  const q = search.value.toLowerCase();
+  const bg = bgFilter.value;
+  const city = cityFilter.value.toLowerCase();
+  const avail = availFilter.checked;
+  let visible = 0;
+  cards.forEach(c => {
+    const nameMatch = c.dataset.name.includes(q) || c.dataset.city.includes(q);
+    const bgMatch = !bg || c.dataset.bg === bg;
+    const cityMatch = !city || c.dataset.city === city.toLowerCase();
+    const availMatch = !avail || c.dataset.available === 'true';
+    const show = nameMatch && bgMatch && cityMatch && availMatch;
+    c.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  countEl.textContent = `Showing ${visible} donor${visible !== 1 ? 's' : ''}`;
+  noResults.classList.toggle('d-none', visible > 0);
+}
+
+[search, bgFilter, cityFilter, availFilter].forEach(el => el.addEventListener('input', filterDonors));
+</script>
+{% endblock %}

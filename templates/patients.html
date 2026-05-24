@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Patients — BloodLink{% endblock %}
+
+{% block content %}
+<div class="page-hero page-hero-sm">
+  <div class="container">
+    <div class="page-hero-content" data-aos="fade-up">
+      <h1 class="page-hero-title"><i class="bi bi-person-lines-fill me-3 text-danger"></i>Patient Details</h1>
+      <p class="page-hero-sub">Current patients requiring blood donations. Every unit counts.</p>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      {% for p in patients %}
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 2) * 100 }}">
+        <div class="patient-card glass-card h-100">
+          <div class="patient-header d-flex justify-content-between align-items-start">
+            <div class="d-flex align-items-center gap-3">
+              <div class="patient-avatar">
+                <span>{{ p.name.split()[0][0] }}{{ p.name.split()[-1][0] }}</span>
+              </div>
+              <div>
+                <h5 class="mb-0">{{ p.name }}</h5>
+                <small class="text-muted">Age {{ p.age }} · Ward: {{ p.ward }}</small>
+              </div>
+            </div>
+            <span class="status-badge status-{{ p.status | lower | replace(' ','-') }}">{{ p.status }}</span>
+          </div>
+          <div class="patient-details mt-3">
+            <div class="pdetail-row">
+              <span class="pdetail-label"><i class="bi bi-droplet-fill text-danger me-2"></i>Blood Group</span>
+              <span class="blood-group-tag">{{ p.blood_group }}</span>
+            </div>
+            <div class="pdetail-row">
+              <span class="pdetail-label"><i class="bi bi-hospital me-2 text-primary"></i>Hospital</span>
+              <span>{{ p.hospital }}</span>
+            </div>
+            <div class="pdetail-row">
+              <span class="pdetail-label"><i class="bi bi-person-badge me-2 text-success"></i>Doctor</span>
+              <span>{{ p.doctor }}</span>
+            </div>
+            <div class="pdetail-row">
+              <span class="pdetail-label"><i class="bi bi-calendar3 me-2 text-warning"></i>Admitted</span>
+              <span>{{ p.admitted }}</span>
+            </div>
+            <div class="pdetail-row">
+              <span class="pdetail-label"><i class="bi bi-clipboard2-pulse me-2 text-info"></i>Condition</span>
+              <span>{{ p.condition }}</span>
+            </div>
+          </div>
+          {% if p.status == "Emergency" or p.status == "Critical" %}
+          <div class="emergency-alert mt-3">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Urgent: This patient needs <strong>{{ p.blood_group }}</strong> blood immediately!
+          </div>
+          {% endif %}
+          <div class="mt-3">
+            <a href="{{ url_for('donors') }}?bg={{ p.blood_group }}" class="btn btn-donate-outline w-100">
+              <i class="bi bi-heart-fill me-2 text-danger"></i>Find {{ p.blood_group }} Donors
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

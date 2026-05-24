@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BloodLink — Save Lives Today{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩸</text></svg>" />
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-inner">
+    <div class="blood-drop-loader">
+      <div class="drop"></div>
+      <div class="ripple"></div>
+      <div class="ripple ripple-2"></div>
+    </div>
+    <p class="preloader-text">BloodLink</p>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      <span class="brand-icon">🩸</span>
+      <span class="brand-text">Blood<span class="brand-accent">Link</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="toggler-icon"><span></span><span></span><span></span></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('index') }}"><i class="bi bi-house-heart me-1"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link {% if '/donors' in request.path %}active{% endif %}" href="{{ url_for('donors') }}"><i class="bi bi-person-heart me-1"></i>Donors</a></li>
+        <li class="nav-item"><a class="nav-link {% if '/acceptors' in request.path %}active{% endif %}" href="{{ url_for('acceptors') }}"><i class="bi bi-heart-pulse me-1"></i>Acceptors</a></li>
+        <li class="nav-item"><a class="nav-link {% if '/hospitals' in request.path %}active{% endif %}" href="{{ url_for('hospitals') }}"><i class="bi bi-hospital me-1"></i>Hospitals</a></li>
+        <li class="nav-item"><a class="nav-link {% if '/patients' in request.path %}active{% endif %}" href="{{ url_for('patients') }}"><i class="bi bi-person-lines-fill me-1"></i>Patients</a></li>
+        <li class="nav-item"><a class="nav-link {% if '/blood-bank' in request.path %}active{% endif %}" href="{{ url_for('blood_bank') }}"><i class="bi bi-droplet-half me-1"></i>Blood Bank</a></li>
+        <li class="nav-item"><a class="nav-link {% if '/blood-types' in request.path %}active{% endif %}" href="{{ url_for('blood_types') }}"><i class="bi bi-diagram-3 me-1"></i>Blood Types</a></li>
+        <li class="nav-item ms-lg-2">
+          <a class="btn btn-donate" href="{{ url_for('donors') }}">
+            <i class="bi bi-plus-circle me-1"></i>Donate Now
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE CONTENT -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-glow"></div>
+  <div class="container position-relative">
+    <div class="row g-4 py-5">
+      <div class="col-lg-4">
+        <div class="footer-brand mb-3">
+          <span class="brand-icon">🩸</span>
+          <span class="brand-text">Blood<span class="brand-accent">Link</span></span>
+        </div>
+        <p class="footer-tagline">Every drop matters. Every life counts.<br>Connect. Donate. Save lives.</p>
+        <div class="social-links mt-3">
+          <a href="#" class="social-btn"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="social-btn"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="social-btn"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="social-btn"><i class="bi bi-youtube"></i></a>
+          <a href="#" class="social-btn"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Platform</h6>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('donors') }}">Find Donors</a></li>
+          <li><a href="{{ url_for('acceptors') }}">Request Blood</a></li>
+          <li><a href="{{ url_for('hospitals') }}">Hospitals</a></li>
+          <li><a href="{{ url_for('blood_bank') }}">Blood Bank</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Info</h6>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('blood_types') }}">Blood Types</a></li>
+          <li><a href="{{ url_for('patients') }}">Patients</a></li>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6 ="footer-heading">Emergency Hotline</h6>
+        <div class="emergency-card mt-2">
+          <i class="bi bi-telephone-fill text-danger"></i>
+          <div>
+            <div class="emergency-number">1800-BloodLink</div>
+            <div class="emergency-sub">Available 24 × 7 · Free call</div>
+          </div>
+        </div>
+        <p class="footer-note mt-3">⚡ Average response time: <strong>12 minutes</strong></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 BloodLink. Built with ❤️ for Hackathon.</span>
+      <span>Saving lives, one drop at a time 🩸</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

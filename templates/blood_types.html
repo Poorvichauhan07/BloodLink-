@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Blood Types — BloodLink{% endblock %}
+
+{% block content %}
+<div class="page-hero page-hero-sm">
+  <div class="container">
+    <div class="page-hero-content" data-aos="fade-up">
+      <h1 class="page-hero-title"><i class="bi bi-diagram-3 me-3 text-danger"></i>Blood Type Guide</h1>
+      <p class="page-hero-sub">Understanding blood compatibility — who can donate to whom and who can receive from whom.</p>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+
+    <!-- Blood Type Cards -->
+    <div class="row g-4 mb-5">
+      {% for bt in blood_types %}
+      <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 4) * 80 }}">
+        <div class="bt-card glass-card h-100 text-center">
+          <div class="bt-group-display">{{ bt.group }}</div>
+          <div class="bt-rh-badge rh-{{ bt.rh | lower }}">{{ bt.rh }}</div>
+          <div class="bt-population mt-2">
+            <i class="bi bi-people-fill me-1"></i>{{ bt.population }} of population
+          </div>
+          <p class="bt-desc mt-2">{{ bt.desc }}</p>
+          <div class="bt-compat mt-3">
+            <div class="bt-compat-section">
+              <div class="bt-compat-label donate"><i class="bi bi-arrow-up-circle-fill me-1"></i>Can Donate To</div>
+              <div class="bt-tags-wrap">
+                {% for g in bt.can_donate_to %}
+                <span class="bt-tag bt-tag-donate">{{ g }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="bt-compat-section mt-2">
+              <div class="bt-compat-label receive"><i class="bi bi-arrow-down-circle-fill me-1"></i>Can Receive From</div>
+              <div class="bt-tags-wrap">
+                {% for g in bt.can_receive_from %}
+                <span class="bt-tag bt-tag-receive">{{ g }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Compatibility Matrix -->
+    <div class="glass-card p-4 mt-3" data-aos="fade-up">
+      <h4 class="text-center mb-4"><i class="bi bi-table me-2 text-danger"></i>Full Compatibility Matrix</h4>
+      <div class="table-responsive">
+        <table class="compat-table">
+          <thead>
+            <tr>
+              <th class="matrix-corner">Donor ↓ / Recipient →</th>
+              {% for g in all_groups %}
+              <th>{{ g }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for bt in blood_types %}
+            <tr>
+              <td class="row-header">{{ bt.group }}</td>
+              {% for g in all_groups %}
+              <td class="{% if g in bt.can_donate_to %}compat-yes{% else %}compat-no{% endif %}">
+                {% if g in bt.can_donate_to %}✅{% else %}❌{% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-center text-muted mt-3 small">✅ Compatible · ❌ Not Compatible</p>
+    </div>
+
+    <!-- Special Callout -->
+    <div class="row g-4 mt-3">
+      <div class="col-md-6" data-aos="fade-right">
+        <div class="special-card special-donor glass-card">
+          <div class="special-icon">🌍</div>
+          <h5>Universal Donor: O-</h5>
+          <p>O- blood can be given to any patient regardless of their blood type. This makes O- donors incredibly valuable in emergencies when there's no time to test blood type.</p>
+          <a href="{{ url_for('donors') }}" class="btn btn-contact">Find O- Donors</a>
+        </div>
+      </div>
+      <div class="col-md-6" data-aos="fade-left">
+        <div class="special-card special-receiver glass-card">
+          <div class="special-icon">🏆</div>
+          <h5>Universal Receiver: AB+</h5>
+          <p>AB+ individuals can receive blood from any donor. They are also universal plasma donors, meaning their plasma can be given to patients of any blood type.</p>
+          <a href="{{ url_for('blood_bank') }}" class="btn btn-contact">Check AB+ Stock</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests — BloodLink{% endblock %}
+
+{% block content %}
+<div class="page-hero page-hero-sm">
+  <div class="container">
+    <div class="page-hero-content" data-aos="fade-up">
+      <h1 class="page-hero-title"><i class="bi bi-heart-pulse me-3 text-danger"></i>Blood Requests</h1>
+      <p class="page-hero-sub">Patients urgently needing blood donations. Your help can save their lives.</p>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+
+    <!-- Urgency Summary -->
+    <div class="row g-3 mb-5">
+      {% set urgency_map = {"Critical": ("bi-exclamation-triangle-fill","urgency-critical-card","🔴"),
+                            "High": ("bi-arrow-up-circle-fill","urgency-high-card","🟠"),
+                            "Medium": ("bi-dash-circle-fill","urgency-med-card","🟡"),
+                            "Low": ("bi-check-circle-fill","urgency-low-card","🟢")} %}
+      {% for level, (icon, cls, emoji) in urgency_map.items() %}
+      {% set count = acceptors | selectattr("urgency","equalto",level) | list | length %}
+      <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="urgency-summary-card {{ cls }} glass-card text-center p-3">
+          <div class="uscard-emoji">{{ emoji }}</div>
+          <div class="uscard-num">{{ count }}</div>
+          <div class="uscard-label">{{ level }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Acceptor Cards -->
+    <div class="row g-4">
+      {% for a in acceptors %}
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 2) * 100 }}">
+        <div class="acceptor-card glass-card h-100">
+          <div class="acceptor-header d-flex justify-content-between align-items-start">
+            <div class="d-flex align-items-center gap-3">
+              <div class="acceptor-avatar">{{ a.name[0] }}</div>
+              <div>
+                <h5 class="mb-0">{{ a.name }}</h5>
+                <small class="text-muted"><i class="bi bi-hospital me-1"></i>{{ a.hospital }}</small>
+              </div>
+            </div>
+            <span class="urgency-badge urgency-{{ a.urgency | lower }}">
+              {% if a.urgency == "Critical" %}🔴{% elif a.urgency == "High" %}🟠{% elif a.urgency == "Medium" %}🟡{% else %}🟢{% endif %}
+              {{ a.urgency }}
+            </span>
+          </div>
+          <div class="acceptor-body mt-3">
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-icon"><i class="bi bi-droplet-fill text-danger"></i></span>
+                <div>
+                  <div class="info-label">Blood Group</div>
+                  <div class="info-val blood-group-tag">{{ a.blood_group }}</div>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon"><i class="bi bi-geo-alt-fill text-primary"></i></span>
+                <div>
+                  <div class="info-label">City</div>
+                  <div class="info-val">{{ a.city }}</div>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon"><i class="bi bi-bag-plus-fill text-warning"></i></span>
+                <div>
+                  <div class="info-label">Units Needed</div>
+                  <div class="info-val">{{ a.units }} unit{% if a.units != 1 %}s{% endif %}</div>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon"><i class="bi bi-clipboard2-pulse-fill text-success"></i></span>
+                <div>
+                  <div class="info-label">Reason</div>
+                  <div class="info-val">{{ a.reason }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="acceptor-footer d-flex gap-2 mt-3">
+            <a href="tel:{{ a.contact }}" class="btn btn-contact flex-grow-1">
+              <i class="bi bi-telephone me-2"></i>{{ a.contact }}
+            </a>
+            <a href="{{ url_for('donors') }}" class="btn btn-donate-sm">
+              <i class="bi bi-heart-fill"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

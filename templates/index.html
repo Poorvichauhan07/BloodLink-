@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}BloodLink — Save Lives Today{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="floating-drops">
+      <div class="fdrop fd1">🩸</div>
+      <div class="fdrop fd2">🩸</div>
+      <div class="fdrop fd3">🩸</div>
+      <div class="fdrop fd4">🩸</div>
+    </div>
+  </div>
+  <div class="container position-relative">
+    <div class="row align-items-center min-vh-100">
+      <div class="col-lg-6 hero-content" data-aos="fade-right">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>Live Donor Network Active</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="title-line">Donate Blood.</span>
+          <span class="title-line accent">Save Lives.</span>
+          <span class="title-line">Be a Hero.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Connect instantly with blood donors across India. Every donation gives someone a second chance at life.
+          Join <strong>{{ stats.total_donors | int | string }}+</strong> donors saving lives daily.
+        </p>
+        <div class="hero-cta d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('donors') }}" class="btn btn-hero-primary">
+            <i class="bi bi-heart-fill me-2"></i>Become a Donor
+          </a>
+          <a href="{{ url_for('acceptors') }}" class="btn btn-hero-secondary">
+            <i class="bi bi-search me-2"></i>Request Blood
+          </a>
+        </div>
+        <div class="hero-trust mt-5 d-flex gap-4">
+          <div class="trust-item">
+            <div class="trust-num" data-count="{{ stats.total_donors }}">0</div>
+            <div class="trust-label">Active Donors</div>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <div class="trust-num" data-count="{{ stats.lives_saved }}">0</div>
+            <div class="trust-label">Lives Saved</div>
+          </div>
+          <div class="trust-divider"></div>
+          <div class="trust-item">
+            <div class="trust-num" data-count="{{ stats.hospitals }}">0</div>
+            <div class="trust-label">Hospitals</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 hero-visual d-none d-lg-flex justify-content-center align-items-center" data-aos="fade-left">
+        <div class="hero-illustration">
+          <div class="hero-orb"></div>
+          <div class="blood-ring ring-1"></div>
+          <div class="blood-ring ring-2"></div>
+          <div class="blood-ring ring-3"></div>
+          <div class="center-icon">
+            <div class="icon-pulse"></div>
+            <span class="center-emoji">🩸</span>
+          </div>
+          <div class="floating-card fc-1 glass-card">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span>Donor Found!</span>
+          </div>
+          <div class="floating-card fc-2 glass-card">
+            <i class="bi bi-geo-alt-fill text-danger"></i>
+            <span>2.4 km away</span>
+          </div>
+          <div class="floating-card fc-3 glass-card">
+            <i class="bi bi-droplet-fill text-danger"></i>
+            <span>O+ Available</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a href="#features" class="scroll-down-btn">
+    <div class="scroll-mouse">
+      <div class="scroll-dot"></div>
+    </div>
+    <span>Scroll</span>
+  </a>
+</section>
+
+<!-- BLOOD GROUP TICKER -->
+<div class="blood-ticker">
+  <div class="ticker-label"><i class="bi bi-activity"></i> LIVE STATUS</div>
+  <div class="ticker-track">
+    {% for bg in ["A+","A-","B+","B-","O+","O-","AB+","AB-"] %}
+    <div class="ticker-item">
+      <span class="bg-badge-sm">{{ bg }}</span>
+      <span class="bg-status">{% if loop.index % 3 == 0 %}🔴 Critical{% elif loop.index % 2 == 0 %}🟡 Low{% else %}🟢 Available{% endif %}</span>
+    </div>
+    {% endfor %}
+    {% for bg in ["A+","A-","B+","B-","O+","O-","AB+","AB-"] %}
+    <div class="ticker-item">
+      <span class="bg-badge-sm">{{ bg }}</span>
+      <span class="bg-status">{% if loop.index % 3 == 0 %}🔴 Critical{% elif loop.index % 2 == 0 %}🟡 Low{% else %}🟢 Available{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section py-6" id="features">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Why BloodLink?</div>
+      <h2 class="section-title">Your Lifeline in Every Emergency</h2>
+      <p class="section-sub">Fast, reliable, and life-saving — connecting donors with patients in minutes.</p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ("bi-lightning-charge-fill", "Instant Matching", "AI-powered matching connects you with compatible donors within minutes of your request.", "#C0392B"),
+        ("bi-geo-alt-fill", "Location-Based Search", "Find donors and hospitals near you with real-time geographic filtering across 85+ cities.", "#8E44AD"),
+        ("bi-shield-check", "Verified Network", "All donors are verified and screened. Safe, trusted, and medically compliant.", "#1A6B3C"),
+        ("bi-bell-fill", "Emergency Alerts", "Critical blood shortage alerts sent instantly to nearby eligible donors.", "#D35400"),
+        ("bi-heart-pulse-fill", "Live Blood Stock", "Real-time inventory updates from 230+ partner hospitals and blood banks.", "#2874A6"),
+        ("bi-people-fill", "Community Driven", "A 15,000+ strong community of donors committed to saving lives.", "#7D6608"),
+      ] %}
+      {% for icon, title, desc, color in features %}
+      <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div class="feature-card glass-card h-100">
+          <div class="feature-icon" style="--icon-color: {{ color }}">
+            <i class="bi {{ icon }}"></i>
+          </div>
+          <h5 class="feature-title">{{ title }}</h5>
+          <p class="feature-desc">{{ desc }}</p>
+          <div class="feature-shine"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<section class="stats-band">
+  <div class="stats-band-bg"></div>
+  <div class="container position-relative">
+    <div class="row g-4 text-center">
+      {% set stat_list = [
+        ("bi-droplet-fill", stats.total_donors, "Registered Donors"),
+        ("bi-heart-fill", stats.lives_saved, "Lives Saved"),
+        ("bi-hospital-fill", stats.hospitals, "Partner Hospitals"),
+        ("bi-geo-fill", stats.cities, "Cities Covered"),
+      ] %}
+      {% for icon, num, label in stat_list %}
+      <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 150 }}">
+        <div class="stat-block">
+          <i class="bi {{ icon }} stat-icon"></i>
+          <div class="stat-number" data-count="{{ num }}">0</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Simple Process</div>
+      <h2 class="section-title">How BloodLink Works</h2>
+    </div>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="steps-list">
+          {% set steps = [
+            ("01", "Register as Donor", "Sign up with your blood group, location, and availability. Takes under 2 minutes.", "bi-person-plus-fill"),
+            ("02", "Get Matched", "Our system instantly matches you with patients who need your blood type nearby.", "bi-diagram-3-fill"),
+            ("03", "Confirm & Donate", "Confirm the request, visit the nearest hospital, and donate. Simple and safe.", "bi-check2-circle"),
+            ("04", "Track Impact", "See exactly how many lives your donation has impacted. Be a hero.", "bi-graph-up-arrow"),
+          ] %}
+          {% for num, title, desc, icon in steps %}
+          <div class="step-item" data-aos="fade-right" data-aos-delay="{{ loop.index0 * 100 }}">
+            <div class="step-num">{{ num }}</div>
+            <div class="step-body">
+              <h6><i class="bi {{ icon }} me-2 text-danger"></i>{{ title }}</h6>
+              <p>{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6 d-flex justify-content-center" data-aos="fade-left">
+        <div class="process-visual">
+          <div class="pv-ring"></div>
+          <div class="pv-center">
+            <div class="pv-pulse"></div>
+            <span class="pv-emoji">💉</span>
+            <span class="pv-label">Save a Life</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section py-6">
+  <div class="container">
+    <div class="section-header text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Stories</div>
+      <h2 class="section-title">Lives Changed by BloodLink</h2>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+      <div class="col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 150 }}">
+        <div class="testimonial-card glass-card h-100">
+          <div class="quote-mark">"</div>
+          <p class="testimonial-text">{{ t.text }}</p>
+          <div class="testimonial-author d-flex align-items-center gap-3 mt-3">
+            <div class="author-avatar">{{ t.avatar }}</div>
+            <div>
+              <div class="author-name">{{ t.name }}</div>
+              <div class="author-role">{{ t.role }}</div>
+            </div>
+          </div>
+          <div class="stars mt-3">★★★★★</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+  <div class="cta-bg-pattern"></div>
+  <div class="container text-center position-relative">
+    <div data-aos="zoom-in">
+      <h2 class="cta-title">Ready to Save a Life Today?</h2>
+      <p class="cta-sub">Join thousands of heroes who donate blood and give the gift of life.</p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+        <a href="{{ url_for('donors') }}" class="btn btn-cta-primary">
+          <i class="bi bi-heart-fill me-2"></i>Register as Donor
+        </a>
+        <a href="{{ url_for('blood_bank') }}" class="btn btn-cta-secondary">
+          <i class="bi bi-droplet-fill me-2"></i>Check Blood Availability
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animate hero counters on load
+document.addEventListener("DOMContentLoaded", () => {
+  animateCounters(document.querySelectorAll('.trust-num'));
+});
+</script>
+{% endblock %}

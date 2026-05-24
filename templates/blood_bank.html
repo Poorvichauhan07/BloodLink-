@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Blood Bank — BloodLink{% endblock %}
+
+{% block content %}
+<div class="page-hero page-hero-sm">
+  <div class="container">
+    <div class="page-hero-content" data-aos="fade-up">
+      <h1 class="page-hero-title"><i class="bi bi-droplet-half me-3 text-danger"></i>Blood Bank Inventory</h1>
+      <p class="page-hero-sub">Real-time blood stock levels across our network. Total: <strong>{{ total_units }} units</strong> available.</p>
+    </div>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-5">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+        <div class="bb-summary-card glass-card text-center p-4">
+          <div class="bb-sum-icon">🟢</div>
+          <div class="bb-sum-num">{{ blood_bank | selectattr("status","equalto","Available") | list | length }}</div>
+          <div class="bb-sum-label">Groups Available</div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="bb-summary-card glass-card text-center p-4">
+          <div class="bb-sum-icon">🔴</div>
+          <div class="bb-sum-num">{{ critical_count }}</div>
+          <div class="bb-sum-label">Critical Shortage</div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="bb-summary-card glass-card text-center p-4">
+          <div class="bb-sum-icon">💉</div>
+          <div class="bb-sum-num" data-count="{{ total_units }}">0</div>
+          <div class="bb-sum-label">Total Units</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Stock Grid -->
+    <div class="row g-4">
+      {% for b in blood_bank %}
+      {% set pct = ((b.units / b.max_units) * 100) | int %}
+      <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 4) * 80 }}">
+        <div class="blood-stock-card glass-card text-center">
+          <div class="bs-badge">{{ b.blood_group }}</div>
+          <div class="bs-units-display">
+            <span class="bs-current" data-count="{{ b.units }}">0</span>
+            <span class="bs-sep">/</span>
+            <span class="bs-max">{{ b.max_units }}</span>
+            <span class="bs-unit-label">units</span>
+          </div>
+          <div class="bs-progress-wrap mt-3">
+            <div class="bs-progress-track">
+              <div class="bs-progress-bar status-{{ b.status | lower | replace(' ','-') }}"
+                   style="width: 0%"
+                   data-width="{{ pct }}%">
+              </div>
+            </div>
+            <span class="bs-pct">{{ pct }}%</span>
+          </div>
+          <div class="bs-status-tag status-tag-{{ b.status | lower | replace(' ','-') }} mt-2">
+            {% if b.status == "Available" %}✅{% elif b.status == "Low" %}⚠️{% else %}🔴{% endif %}
+            {{ b.status }}
+          </div>
+          <div class="bs-updated mt-2 text-muted">
+            <i class="bi bi-clock me-1"></i>{{ b.last_updated }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Legend -->
+    <div class="bb-legend glass-card mt-5 d-flex flex-wrap gap-4 justify-content-center p-4" data-aos="fade-up">
+      <div class="legend-item"><div class="legend-bar bar-available"></div><span>Available (>40%)</span></div>
+      <div class="legend-item"><div class="legend-bar bar-low"></div><span>Low (20-40%)</span></div>
+      <div class="legend-item"><div class="legend-bar bar-critical"></div><span>Critical (<20%)</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animate progress bars on page load
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    document.querySelectorAll('.bs-progress-bar').forEach(bar => {
+      bar.style.transition = 'width 1.5s cubic-bezier(0.4,0,0.2,1)';
+      bar.style.width = bar.dataset.width;
+    });
+  }, 600);
+  animateCounters(document.querySelectorAll('.bs-current'));
+});
+</script>
+{% endblock %}
